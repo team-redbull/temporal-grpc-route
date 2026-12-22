@@ -1,0 +1,12 @@
+# The CA Secret `temporal-ca` (tls.crt + tls.key) is NOT created by this
+# chart — it holds a private key, so it must be delivered out-of-band
+# (SealedSecret / ExternalSecret / oc apply) BEFORE the first sync.
+# cert-manager only SIGNS with it and never renews it: the CA in the
+# workers' values never changes when the server certificate renews.
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: temporal-ca
+spec:
+  ca:
+    secretName: temporal-ca

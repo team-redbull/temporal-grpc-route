@@ -1,0 +1,19 @@
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: temporal-frontend-grpc
+  annotations:
+    # Temporal has no auth of its own: the router admits only the MCEs.
+    haproxy.router.openshift.io/ip_whitelist: "{{ required "ipWhitelist must be set (space-separated MCE egress CIDRs; Temporal itself has no auth)" .Values.ipWhitelist }}"
+    # A passthrough connection is a TCP tunnel to HAProxy; keep it well above a
+    # worker's ~70s idle long poll (1h is also the router's default).
+    haproxy.router.openshift.io/timeout-tunnel: 1h
+spec:
+  host: {{ .Values.routeHost }}
+  to:
+    kind: Service
+    name: temporal-grpc-tls-proxy
+  port:
+    targetPort: tls
+  tls:
+    termination: passthrough

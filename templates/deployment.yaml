@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: temporal-grpc-tls-proxy
+  annotations:
+    # Restarts the proxy when cert-manager renews the certificate, if Stakater
+    # Reloader runs on the hub; otherwise restart it once a year.
+    reloader.stakater.com/auto: "true"
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels: {app: temporal-grpc-tls-proxy}
+  template:
+    metadata:
+      labels: {app: temporal-grpc-tls-proxy}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: nginx
+          image: "{{ required "image.repository must be set (your registry's mirror of docker.io/nginx)" .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          # The official nginx image's docker-entrypoint.sh assumes root (it
+          # rewrites /etc/nginx/conf.d); bypass it and run the binary directly.
+          # The pid lives in /tmp (see nginx.conf), everything else is read-only.
+          command: [nginx]
+          args: [-c, /etc/nginx-stream/nginx.conf, -g, "daemon off;"]
+          ports:
+            - {name: tls, containerPort: 8443}
+          readinessProbe:
+            tcpSocket: {port: tls}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          volumeMounts:
+            - {name: conf, mountPath: /etc/nginx-stream}
+            - {name: certs, mountPath: /certs, readOnly: true}
+      volumes:
+        - name: conf
+          configMap: {name: temporal-grpc-tls-proxy}
+        - name: certs
+          secret: {secretName: temporal-grpc-tls}

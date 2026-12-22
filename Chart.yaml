@@ -1,0 +1,13 @@
+apiVersion: v2
+name: temporal-grpc-route
+description: >-
+  TLS entry point for the hub's Temporal gRPC frontend, for activity workers
+  on remote MCE clusters. A passthrough Route (routed by SNI) to an nginx
+  stream TLS proxy that terminates TLS with a cert-manager certificate and
+  forwards the decrypted HTTP/2 to the plaintext temporal-frontend service.
+  One release on the hub. No IngressController change, no change to Temporal
+  or to any client already on the hub — they keep plain gRPC to
+  temporal-frontend:7233.
+type: application
+version: 0.1.0
+appVersion: "1.28-alpine"

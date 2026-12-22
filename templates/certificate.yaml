@@ -1,0 +1,17 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: temporal-grpc-tls
+spec:
+  secretName: temporal-grpc-tls
+  dnsNames:
+    - {{ required "routeHost must be set (the host workers dial; also the name on the certificate)" .Values.routeHost }}
+  duration: {{ .Values.certificate.duration }}
+  renewBefore: {{ .Values.certificate.renewBefore }}
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+    rotationPolicy: Always
+  issuerRef:
+    name: temporal-ca
+    kind: Issuer

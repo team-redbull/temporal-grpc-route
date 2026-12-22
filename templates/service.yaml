@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: temporal-grpc-tls-proxy
+spec:
+  selector: {app: temporal-grpc-tls-proxy}
+  ports:
+    - {name: tls, port: 8443, targetPort: tls}

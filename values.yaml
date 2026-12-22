@@ -1,0 +1,32 @@
+# REQUIRED. The Route host remote workers dial — and the DNS name on the
+# certificate they verify. Example: temporal-grpc.apps.<cluster-domain>
+routeHost: ""
+
+# Space-separated egress CIDRs of the MCE clusters allowed to connect, as one
+# string (the router's ip_whitelist annotation format). Temporal has no
+# authentication of its own — this is the access control. Example: "<MCE-egress-CIDR-1> <MCE-egress-CIDR-2>"
+ipWhitelist: ""
+
+# The plaintext gRPC frontend on THIS cluster.
+backend:
+  service: temporal-frontend
+  namespace: temporal
+  port: 7233
+
+# The nginx stream TLS proxy. In disconnected environments set this to your
+# registry's mirror of docker.io/nginx; run non-root (see templates NOTES).
+image:
+  # REQUIRED. e.g. <registry>/nginx
+  repository: ""
+  tag: "1.28-alpine"
+  pullPolicy: IfNotPresent
+
+replicaCount: 2
+
+certificate:
+  duration: 87600h   # 10 years
+  renewBefore: 720h  # renewed 30 days before expiry; workers trust the CA, not this
+
+resources:
+  requests: {cpu: 10m, memory: 16Mi}
+  limits: {memory: 64Mi}

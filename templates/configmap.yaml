@@ -1,0 +1,24 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: temporal-grpc-tls-proxy
+data:
+  nginx.conf: |
+    pid /tmp/nginx.pid;
+    error_log /dev/stderr info;
+    events {}
+    stream {
+      server {
+        listen 8443 ssl;
+        ssl_certificate     /certs/tls.crt;
+        ssl_certificate_key /certs/tls.key;
+        ssl_protocols TLSv1.2 TLSv1.3;
+        # gRPC clients negotiate HTTP/2 in the handshake; answer it, then pass
+        # the decrypted HTTP/2 straight to Temporal, which speaks it in clear.
+        ssl_alpn h2;
+        proxy_pass {{ .Values.backend.service }}.{{ .Values.backend.namespace }}.svc.cluster.local:{{ .Values.backend.port }};
+        proxy_connect_timeout 10s;
+        # Workers hold one connection and long-poll ~70s with nothing sent.
+        proxy_timeout 10m;
+      }
+    }
