@@ -2,10 +2,16 @@
 # certificate they verify. Example: temporal-grpc.apps.<cluster-domain>
 routeHost: ""
 
-# Space-separated egress CIDRs of the MCE clusters allowed to connect, as one
-# string (the router's ip_whitelist annotation format). Temporal has no
-# authentication of its own — this is the access control. Example: "<MCE-egress-CIDR-1> <MCE-egress-CIDR-2>"
-ipWhitelist: ""
+# REQUIRED. Source CIDRs allowed to connect: the networks of the clusters that
+# run remote workers. Temporal has no authentication of its own, so this is the
+# access control. A block list, one CIDR per line (an optional `# comment`):
+# allocate-segment with temporal_grpc_whitelist=true appends a cluster's
+# segment here and release-segment removes it, so keep this shape. A single
+# space-separated string still renders, but the workflows refuse to edit it.
+#   ipWhitelist:
+#     - 10.1.0.0/24                       # hub egress
+#     - 10.20.90.0/24  # ocp4-prod-herzi-site1-a
+ipWhitelist: []
 
 # The plaintext gRPC frontend on THIS cluster.
 backend:

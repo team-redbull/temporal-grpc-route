@@ -37,7 +37,7 @@ certificate renews.
 | Key | Default | Description |
 | --- | --- | --- |
 | `routeHost` | — (required) | Host workers dial; also the name on the certificate |
-| `ipWhitelist` | — (required) | Space-separated MCE egress CIDRs (router allow-list — this is the only access control) |
+| `ipWhitelist` | — (required) | List of source CIDRs allowed in (router allow-list — this is the only access control). One CIDR per line: allocate-segment (`temporal_grpc_whitelist: true`) appends a cluster's segment and release-segment removes it. A space-separated string still renders, but the workflows won't edit it |
 | `backend.service` / `backend.namespace` / `backend.port` | `temporal-frontend` / `temporal` / `7233` | The plaintext gRPC frontend |
 | `image.repository` / `image.tag` | — (required) / `1.28-alpine` | The nginx stream TLS proxy; a mirror of `docker.io/nginx` in your registry |
 | `replicaCount` | `2` | Proxy replicas |

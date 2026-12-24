@@ -1,10 +1,17 @@
+{{- /* ipWhitelist: a list (one CIDR per entry; allocate-segment appends to it)
+     or, as before, one space-separated string. Empty is refused: an empty
+     ip_whitelist annotation admits every source. */ -}}
+{{- $whitelist := .Values.ipWhitelist -}}
+{{- if kindIs "slice" $whitelist -}}
+{{- $whitelist = join " " $whitelist -}}
+{{- end -}}
 apiVersion: route.openshift.io/v1
 kind: Route
 metadata:
   name: temporal-frontend-grpc
   annotations:
-    # Temporal has no auth of its own: the router admits only the MCEs.
-    haproxy.router.openshift.io/ip_whitelist: "{{ required "ipWhitelist must be set (space-separated MCE egress CIDRs; Temporal itself has no auth)" .Values.ipWhitelist }}"
+    # Temporal has no auth of its own: the router admits only the listed networks.
+    haproxy.router.openshift.io/ip_whitelist: {{ required "ipWhitelist must be set (a list of the remote workers' source CIDRs; Temporal itself has no auth)" ($whitelist | toString | trim) | quote }}
     # A passthrough connection is a TCP tunnel to HAProxy; keep it well above a
     # worker's ~70s idle long poll (1h is also the router's default).
     haproxy.router.openshift.io/timeout-tunnel: 1h
